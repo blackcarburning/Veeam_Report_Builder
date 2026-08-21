@@ -859,17 +859,22 @@ Notes
 }
 
 function downloadPackage() {
-  const config = readConfig();
-  const customer = safeName(config.customerName);
-  const files = [
-    { name: 'Run-VeeamCollector.cmd', data: buildCmd() },
-    { name: 'Collect-VeeamInventory.ps1', data: COLLECTOR_PS1.trimStart() },
-    { name: 'collector-config.json', data: JSON.stringify(config, null, 2) },
-    { name: 'README.txt', data: buildReadme(config) }
-  ];
-  const zip = makeStoredZip(files);
-  downloadBlob(zip, `Veeam_Report_Collector_${customer}.zip`, 'application/zip');
-  showStatus(els.packageStatus, `Collector ZIP generated for ${config.customerName}.`, true);
+  try {
+    showStatus(els.packageStatus, 'Generating ZIP…', true);
+    const config = readConfig();
+    const customer = safeName(config.customerName);
+    const files = [
+      { name: 'Run-VeeamCollector.cmd', data: buildCmd() },
+      { name: 'Collect-VeeamInventory.ps1', data: COLLECTOR_PS1.trimStart() },
+      { name: 'collector-config.json', data: JSON.stringify(config, null, 2) },
+      { name: 'README.txt', data: buildReadme(config) }
+    ];
+    const zip = makeStoredZip(files);
+    downloadBlob(zip, `Veeam_Report_Collector_${customer}.zip`, 'application/zip');
+    showStatus(els.packageStatus, `Collector ZIP generated for ${config.customerName}.`, true);
+  } catch (err) {
+    showStatus(els.packageStatus, `Failed to generate ZIP: ${err.message}`, false);
+  }
 }
 
 function normalizeArray(value) {
