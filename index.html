@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Veeam Report Builder</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <h1>Veeam Report Builder</h1>
+      <p>Build a customer collector ZIP, import the returned data ZIP, and generate the report locally in the browser.</p>
+    </div>
+    <span id="versionBadge" class="version"></span>
+  </header>
+
+  <main class="layout">
+    <section class="panel controls">
+      <h2>Collector Package</h2>
+      <div class="content stack">
+        <div class="grid two">
+          <label>Customer name<input id="customerName" type="text" value="Customer"></label>
+          <label>VBR server<input id="serverName" type="text" value="localhost"></label>
+          <label>Job filter<input id="jobFilter" type="text" value="*"></label>
+          <label>Audit days<input id="auditDays" type="number" min="1" max="3650" value="90"></label>
+          <label>Max sessions<input id="maxSessions" type="number" min="10" max="2000" value="300"></label>
+          <label>Max restore points<input id="maxRestorePoints" type="number" min="10" max="10000" value="1000"></label>
+        </div>
+
+        <fieldset>
+          <legend>Collection scope</legend>
+          <label class="check"><input id="collectInfrastructure" type="checkbox" checked> Infrastructure</label>
+          <label class="check"><input id="collectJobs" type="checkbox" checked> Jobs and options</label>
+          <label class="check"><input id="collectRepositories" type="checkbox" checked> Repositories and SOBR</label>
+          <label class="check"><input id="collectRestorePoints" type="checkbox" checked> Restore points</label>
+          <label class="check"><input id="collectSessions" type="checkbox" checked> Recent sessions</label>
+          <label class="check"><input id="collectSecurity" type="checkbox" checked> Security/configuration</label>
+          <label class="check"><input id="collectTapeCloud" type="checkbox" checked> Tape and Cloud Connect</label>
+          <label class="check"><input id="collectCommandInventory" type="checkbox"> Cmdlet inventory</label>
+        </fieldset>
+
+        <div class="actions">
+          <button id="downloadPackage" class="primary" type="button">Download Collector ZIP</button>
+          <button id="downloadDocx" class="success" type="button" disabled>Download DOCX</button>
+        </div>
+
+        <p class="notice">The customer extracts the ZIP on the Veeam server, runs <code>Run-VeeamCollector.cmd</code>, then sends back the generated <code>Veeam_Report_Return_*.zip</code>.</p>
+        <div id="packageStatus" class="status"></div>
+      </div>
+    </section>
+
+    <section class="panel import">
+      <h2>Returned Output</h2>
+      <div class="content stack">
+        <label>Import return ZIP or JSON<input id="fileInput" type="file" accept=".zip,.json,application/json,application/zip"></label>
+        <textarea id="jsonInput" spellcheck="false" placeholder="Or paste veeam_report_data.json here"></textarea>
+        <div class="actions">
+          <button id="loadSample" type="button">Load Sample</button>
+          <button id="clearData" type="button">Clear</button>
+        </div>
+        <div id="importStatus" class="status"></div>
+      </div>
+    </section>
+
+    <section class="panel summary">
+      <h2>Report Preview</h2>
+      <div class="content">
+        <div id="summaryCards" class="cards"></div>
+        <div id="findings"></div>
+        <div id="sectionPreview"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Static app. No backend. No customer data leaves the browser unless you send the generated report or imported return package elsewhere.
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
