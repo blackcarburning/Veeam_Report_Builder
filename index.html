@@ -7,10 +7,11 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <header class="topbar">
-    <div>
+  <header class="topbar hero">
+    <div class="heroContent">
+      <p class="eyebrow">Client-side reporting utility</p>
       <h1>Veeam Report Builder</h1>
-      <p>Build a customer collector ZIP, import the returned data ZIP, and generate the report locally in the browser.</p>
+      <p>Build a customer collector ZIP, import returned output, and generate a DOCX report — all locally in your browser.</p>
     </div>
     <span id="versionBadge" class="version" aria-label="App version"></span>
   </header>
@@ -18,14 +19,15 @@
   <main class="layout">
     <section class="panel controls">
       <h2>Collector Package</h2>
+      <p class="panelIntro">Configure the collector package you will send to the customer’s VBR server.</p>
       <div class="content stack">
         <div class="grid two">
-          <label>Customer name<input id="customerName" type="text" value="Customer"></label>
-          <label>VBR server<input id="serverName" type="text" value="localhost"></label>
-          <label>Job filter<input id="jobFilter" type="text" value="*"></label>
-          <label>Audit days<input id="auditDays" type="number" min="1" max="3650" value="90"></label>
-          <label>Max sessions<input id="maxSessions" type="number" min="10" max="2000" value="300"></label>
-          <label>Max restore points<input id="maxRestorePoints" type="number" min="10" max="10000" value="1000"></label>
+          <label><span>Customer name</span><input id="customerName" type="text" value="Customer"></label>
+          <label><span>VBR server</span><input id="serverName" type="text" value="localhost"></label>
+          <label><span>Job filter</span><input id="jobFilter" type="text" value="*"></label>
+          <label><span>Audit days</span><input id="auditDays" type="number" min="1" max="3650" value="90"></label>
+          <label><span>Max sessions</span><input id="maxSessions" type="number" min="10" max="2000" value="300"></label>
+          <label><span>Max restore points</span><input id="maxRestorePoints" type="number" min="10" max="10000" value="1000"></label>
         </div>
 
         <fieldset>
@@ -52,8 +54,9 @@
 
     <section class="panel import">
       <h2>Returned Output</h2>
+      <p class="panelIntro">Import the customer return ZIP or paste raw JSON output directly.</p>
       <div class="content stack">
-        <label>Import return ZIP or JSON<input id="fileInput" type="file" accept=".zip,.json,application/json,application/zip"></label>
+        <label><span>Import return ZIP or JSON</span><input id="fileInput" type="file" accept=".zip,.json,application/json,application/zip"></label>
         <textarea id="jsonInput" spellcheck="false" placeholder="Or paste veeam_report_data.json here"></textarea>
         <div class="actions">
           <button id="loadSample" type="button">Load Sample</button>
@@ -65,6 +68,7 @@
 
     <section class="panel summary">
       <h2>Report Preview</h2>
+      <p class="panelIntro">Review summary metrics, findings, and generated section previews before export.</p>
       <div class="content">
         <div id="summaryCards" class="cards"></div>
         <div id="findings"></div>
