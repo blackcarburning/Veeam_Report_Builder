@@ -1,6 +1,6 @@
 'use strict';
 
-const APP_VERSION = '1.0.0';
+const APP_VERSION = '1.1.0';
 
 const COLLECTOR_PS1 = String.raw`
 [CmdletBinding()]
@@ -644,12 +644,21 @@ function readConfig() {
 }
 
 function safeName(value) {
-  return String(value || 'Customer').replace(/[^A-Za-z0-9_.-]+/g, '_').replace(/^_+|_+$/g, '') || 'Customer';
+  const normalized = String(value || 'Customer')
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '');
+  const cleaned = normalized
+    .replace(/[^A-Za-z0-9._-]+/g, '_')
+    .replace(/_+/g, '_')
+    .replace(/^[_\-.]+|[_\-.]+$/g, '')
+    .slice(0, 80);
+  return cleaned || 'Customer';
 }
 
 function showStatus(el, message, ok) {
+  const tone = ok === true ? 'ok' : ok === false ? 'bad' : ok || 'ok';
   el.textContent = message;
-  el.className = `status show ${ok ? 'ok' : 'bad'}`;
+  el.className = `status show ${tone}`;
 }
 
 function utf8Bytes(text) {
@@ -788,17 +797,43 @@ function parseStoredZip(buffer) {
   return files;
 }
 
+function assertCollectorZip(zipBytes) {
+  const required = [
+    'Run-VeeamCollector.cmd',
+    'Collect-VeeamInventory.ps1',
+    'collector-config.json',
+    'README.txt'
+  ];
+  const start = zipBytes.byteOffset || 0;
+  const end = start + zipBytes.byteLength;
+  const files = parseStoredZip(zipBytes.buffer.slice(start, end));
+  for (const name of required) {
+    const content = files.get(name);
+    if (!content || !content.length) {
+      throw new Error(`ZIP validation failed: missing or empty ${name}`);
+    }
+  }
+}
+
 function downloadBlob(data, name, type = 'application/octet-stream') {
   const blob = data instanceof Blob ? data : new Blob([data], { type });
+  if (typeof navigator !== 'undefined' && typeof navigator.msSaveOrOpenBlob === 'function') {
+    navigator.msSaveOrOpenBlob(blob, name);
+    return;
+  }
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
+  const objectUrl = URL.createObjectURL(blob);
+  if (!objectUrl.startsWith('blob:')) throw new Error('Unexpected download URL scheme.');
+  a.href = objectUrl;
   a.download = name;
+  a.rel = 'noopener';
+  a.style.display = 'none';
   document.body.appendChild(a);
   a.click();
   setTimeout(() => {
-    URL.revokeObjectURL(a.href);
+    URL.revokeObjectURL(objectUrl);
     a.remove();
-  }, 800);
+  }, 60000);
 }
 
 function buildCmd() {
@@ -858,9 +893,17 @@ Notes
 `;
 }
 
-function downloadPackage() {
+function setPackageButtonState(isBusy) {
+  els.downloadPackage.disabled = isBusy;
+  els.downloadPackage.setAttribute('aria-busy', isBusy ? 'true' : 'false');
+  els.downloadPackage.textContent = isBusy ? 'Generating Collector ZIP…' : 'Download Collector ZIP';
+}
+
+async function downloadPackage() {
+  if (els.downloadPackage.disabled) return;
   try {
-    showStatus(els.packageStatus, 'Generating ZIP…', true);
+    setPackageButtonState(true);
+    showStatus(els.packageStatus, 'Generating collector ZIP…', 'info');
     const config = readConfig();
     const customer = safeName(config.customerName);
     const files = [
@@ -870,10 +913,14 @@ function downloadPackage() {
       { name: 'README.txt', data: buildReadme(config) }
     ];
     const zip = makeStoredZip(files);
-    downloadBlob(zip, `Veeam_Report_Collector_${customer}.zip`, 'application/zip');
-    showStatus(els.packageStatus, `Collector ZIP generated for ${config.customerName}.`, true);
+    assertCollectorZip(zip);
+    const fileName = `Veeam_Report_Collector_${customer}.zip`;
+    downloadBlob(zip, fileName, 'application/zip');
+    showStatus(els.packageStatus, `Collector ZIP ready: ${fileName}`, true);
   } catch (err) {
-    showStatus(els.packageStatus, `Failed to generate ZIP: ${err.message}`, false);
+    showStatus(els.packageStatus, `Failed to generate ZIP. ${err.message}. Try reloading the page and downloading again.`, false);
+  } finally {
+    setPackageButtonState(false);
   }
 }
 
