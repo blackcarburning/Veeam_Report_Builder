@@ -507,8 +507,8 @@ try {
         }
     }
 
-    $result.HealthFindings = @($findings)
-    $result.Warnings = @($script:Warnings)
+    $result.HealthFindings = if ($findings.Count -gt 0) { $findings.ToArray() } else { @() }
+    $result.Warnings = if ($script:Warnings.Count -gt 0) { $script:Warnings.ToArray() } else { @() }
 
     $jsonPath = Join-Path $runRoot "veeam_report_data.json"
     $metadataPath = Join-Path $runRoot "collector_metadata.json"
@@ -533,7 +533,7 @@ catch {
         RequestedServer = $server
         Failed = $true
         Error = $_.Exception.Message
-        Warnings = @($script:Warnings)
+        Warnings = if ($script:Warnings.Count -gt 0) { $script:Warnings.ToArray() } else { @() }
     }
     $jsonPath = Join-Path $runRoot "veeam_report_data.json"
     $logPath = Join-Path $runRoot "collector_log.txt"
@@ -556,7 +556,12 @@ finally {
         }
     }
     Write-CollectorLog "Output folder: $runRoot"
-    Write-CollectorLog "Return ZIP: $zipPath"
+    if (Test-Path -LiteralPath $zipPath) {
+        Write-CollectorLog "Return ZIP: $zipPath"
+    } else {
+        Write-CollectorLog "Return ZIP: FAILED - no ZIP was created"
+        exit 1
+    }
 }
 `;
 
