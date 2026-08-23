@@ -2,7 +2,7 @@
 
 Static browser application for producing Veeam Backup & Replication reports without requiring customer-side third-party PowerShell modules.
 
-Current version: **1.1.0**
+Current version: **1.2.0**
 
 ## Flow
 
@@ -32,9 +32,9 @@ The generated wrapper does not use base64 payloads, `-EncodedCommand`, external 
 - The return ZIP is created with `NoCompression` so the static page can parse it without a JavaScript ZIP dependency. If the customer manually re-zips the output with compression, import the loose `veeam_report_data.json` instead.
 - The collector is read-only by design and calls Veeam `Get-*` cmdlets only, aside from PowerShell file/log/ZIP operations.
 
-## Notable updates in 1.1.0
+## Notable updates in 1.2.0
 
-- Hardened collector ZIP generation + in-app ZIP integrity checks before download.
-- Improved collector download UX with generating/success/failure states and duplicate-click protection.
-- Safer customer-derived filename sanitization for generated ZIP and DOCX names.
-- Modernized responsive UI styling while preserving the same workflow and control IDs.
+- Expanded guarded VBR 13 collection with richer job schedule details, additional read-only inventory sections, and improved warning context.
+- Reorganized repository reporting into distinct standard, scale-out, extent, object-storage, and related sections while preserving legacy JSON import tolerance.
+- Modernized DOCX output with a cover page, executive summary, page breaks between report tables, and header/footer page metadata.
+- Hardened client-side report preview to handle both newer section layouts and legacy `Sections.Repositories` / `Sections.Sessions` shapes.
